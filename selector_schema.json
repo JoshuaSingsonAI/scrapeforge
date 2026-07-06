@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ScrapeForge Selector Config",
+  "type": "object",
+  "required": [
+    "site_domain",
+    "version",
+    "listing",
+    "detail"
+  ],
+  "properties": {
+    "site_domain": {
+      "type": "string",
+      "description": "e.g. 1stdibs.com"
+    },
+    "version": {
+      "type": "string",
+      "description": "Config version, e.g. 1.0"
+    },
+    "fetcher": {
+      "type": "string",
+      "enum": [
+        "static",
+        "stealthy",
+        "dynamic"
+      ],
+      "default": "stealthy",
+      "description": "Which Scrapling fetcher to use for detail pages"
+    },
+    "listing_fetcher": {
+      "type": "string",
+      "enum": [
+        "static",
+        "stealthy",
+        "dynamic"
+      ],
+      "default": "dynamic",
+      "description": "Which fetcher to use for listing/pagination pages"
+    },
+    "concurrency": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 5
+    },
+    "delay_min": {
+      "type": "number",
+      "minimum": 0,
+      "default": 1.0
+    },
+    "delay_max": {
+      "type": "number",
+      "minimum": 0,
+      "default": 3.0
+    },
+    "max_retries": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 3
+    },
+    "listing": {
+      "type": "object",
+      "required": [
+        "item_link_selector"
+      ],
+      "properties": {
+        "item_link_selector": {
+          "type": "string",
+          "description": "CSS selector for item URLs on listing pages"
+        },
+        "item_link_attribute": {
+          "type": "string",
+          "default": "href",
+          "description": "Attribute to extract from item_link_selector element"
+        },
+        "item_link_prefix": {
+          "type": "string",
+          "description": "Prefix to prepend to relative URLs, e.g. https://www.1stdibs.com"
+        },
+        "next_page_selector": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "CSS selector for the 'next page' button/link"
+        },
+        "next_page_attribute": {
+          "type": "string",
+          "default": "href"
+        },
+        "scroll_trigger": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set true for infinite-scroll pages"
+        },
+        "scroll_target_selector": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Selector for the last item — scrolled into view to trigger load-more"
+        },
+        "scroll_max_pages": {
+          "type": "integer",
+          "default": 500,
+          "description": "Safety cap on scroll iterations to prevent infinite loops"
+        },
+        "max_pages": {
+          "type": "integer",
+          "default": 500,
+          "description": "Safety cap on paginated pages"
+        }
+      }
+    },
+    "detail": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "field"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Column name in the output CSV"
+          },
+          "selector": {
+            "type": "string",
+            "description": "Single CSS selector (use this OR 'selectors', not both)"
+          },
+          "selectors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Multiple CSS selectors — all values combined into ONE column. Great for grouping title+subtitle or all image URLs."
+          },
+          "attribute": {
+            "type": "string",
+            "default": "text",
+            "description": "text | html | href | src | data-* — applied to every selector"
+          },
+          "multiple": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, collect ALL matching elements per selector (joined by separator). Use for image galleries."
+          },
+          "separator": {
+            "type": "string",
+            "default": ";",
+            "description": "Separator used when joining multiple values (default ';')"
+          },
+          "strip": {
+            "type": "boolean",
+            "default": true,
+            "description": "Strip leading/trailing whitespace from extracted text"
+          },
+          "regex": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional regular expression used to extract specific patterns from the extracted attribute"
+          }
+        }
+      }
+    }
+  }
+}

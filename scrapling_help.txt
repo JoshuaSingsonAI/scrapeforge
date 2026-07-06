@@ -1,0 +1,288 @@
+Help on class Fetcher in module scrapling.fetchers.requests:
+
+class Fetcher(scrapling.engines.toolbelt.custom.BaseFetcher)
+ |  Fetcher(*args, **kwargs)
+ |
+ |  A basic `Fetcher` class type that can only do basic GET, POST, PUT, and DELETE HTTP requests based on `curl_cffi`.
+ |
+ |  Method resolution order:
+ |      Fetcher
+ |      scrapling.engines.toolbelt.custom.BaseFetcher
+ |      builtins.object
+ |
+ |  Static methods defined here:
+ |
+ |  delete(url: str, **kwargs: Unpack[DataRequestParams]) -> Response method of scrapling.engines.static.FetcherClient instance
+ |      Perform a DELETE request.
+ |
+ |      Any additional keyword arguments are passed to the `curl_cffi.requests.Session().request()` method.
+ |
+ |      :param url: Target URL for the request.
+ |      :param kwargs: Additional keyword arguments including:
+ |          - data: Form data to include in the request body.
+ |          - json: A JSON serializable object to include in the body of the request.
+ |          - params: Query string parameters for the request.
+ |          - headers: Headers to include in the request.
+ |          - cookies: Cookies to use in the request.
+ |          - timeout: Number of seconds to wait before timing out.
+ |          - follow_redirects: Whether to follow redirects. Defaults to True.
+ |          - max_redirects: Maximum number of redirects. Default 30, use -1 for unlimited.
+ |          - retries: Number of retry attempts. Defaults to 3.
+ |          - retry_delay: Number of seconds to wait between retry attempts. Defaults to 1 second.
+ |          - proxies: Dict of proxies to use.
+ |          - proxy: Proxy URL to use. Format: "http://username:password@localhost:8030".
+ |          - proxy_auth: HTTP basic auth for proxy, tuple of (username, password).
+ |          - auth: HTTP basic auth tuple of (username, password). Only basic auth is supported.
+ |          - verify: Whether to verify HTTPS certificates.
+ |          - cert: Tuple of (cert, key) filenames for the client certificate.
+ |          - impersonate: Browser version to impersonate. Automatically defaults to the latest available Chrome version.
+ |          - http3: Whether to use HTTP3. Defaults to False. It might be problematic if used it with `impersonate`.
+ |          - stealthy_headers: If enabled (default), it creates and adds real browser headers.
+ |      :return: A `Response` object.
+ |
+ |  get(url: str, **kwargs: Unpack[GetRequestParams]) -> Response method of scrapling.engines.static.FetcherClient instance
+ |      Perform a GET request.
+ |
+ |      Any additional keyword arguments are passed to the `curl_cffi.requests.Session().request()` method.
+ |
+ |      :param url: Target URL for the request.
+ |      :param kwargs: Additional keyword arguments including:
+ |          - params: Query string parameters for the request.
+ |          - headers: Headers to include in the request.
+ |          - cookies: Cookies to use in the request.
+ |          - timeout: Number of seconds to wait before timing out.
+ |          - follow_redirects: Whether to follow redirects. Defaults to True.
+ |          - max_redirects: Maximum number of redirects. Default 30, use -1 for unlimited.
+ |          - retries: Number of retry attempts. Defaults to 3.
+ |          - retry_delay: Number of seconds to wait between retry attempts. Defaults to 1 second.
+ |          - proxies: Dict of proxies to use.
+ |          - proxy: Proxy URL to use. Format: "http://username:password@localhost:8030".
+ |          - proxy_auth: HTTP basic auth for proxy, tuple of (username, password).
+ |          - auth: HTTP basic auth tuple of (username, password). Only basic auth is supported.
+ |          - verify: Whether to verify HTTPS certificates.
+ |          - cert: Tuple of (cert, key) filenames for the client certificate.
+ |          - impersonate: Browser version to impersonate. Automatically defaults to the latest available Chrome version.
+ |          - http3: Whether to use HTTP3. Defaults to False. It might be problematic if used it with `impersonate`.
+ |          - stealthy_headers: If enabled (default), it creates and adds real browser headers.
+ |      :return: A `Response` object.
+ |
+ |  post(url: str, **kwargs: Unpack[DataRequestParams]) -> Response method of scrapling.engines.static.FetcherClient instance
+ |      Perform a POST request.
+ |
+ |      Any additional keyword arguments are passed to the `curl_cffi.requests.Session().request()` method.
+ |
+ |      :param url: Target URL for the request.
+ |      :param kwargs: Additional keyword arguments including:
+ |          - data: Form data to include in the request body.
+ |          - json: A JSON serializable object to include in the body of the request.
+ |          - params: Query string parameters for the request.
+ |          - headers: Headers to include in the request.
+ |          - cookies: Cookies to use in the request.
+ |          - timeout: Number of seconds to wait before timing out.
+ |          - follow_redirects: Whether to follow redirects. Defaults to True.
+ |          - max_redirects: Maximum number of redirects. Default 30, use -1 for unlimited.
+ |          - retries: Number of retry attempts. Defaults to 3.
+ |          - retry_delay: Number of seconds to wait between retry attempts. Defaults to 1 second.
+ |          - proxies: Dict of proxies to use.
+ |          - proxy: Proxy URL to use. Format: "http://username:password@localhost:8030".
+ |          - proxy_auth: HTTP basic auth for proxy, tuple of (username, password).
+ |          - auth: HTTP basic auth tuple of (username, password). Only basic auth is supported.
+ |          - verify: Whether to verify HTTPS certificates.
+ |          - cert: Tuple of (cert, key) filenames for the client certificate.
+ |          - impersonate: Browser version to impersonate. Automatically defaults to the latest available Chrome version.
+ |          - http3: Whether to use HTTP3. Defaults to False. It might be problematic if used it with `impersonate`.
+ |          - stealthy_headers: If enabled (default), it creates and adds real browser headers.
+ |      :return: A `Response` object.
+ |
+ |  put(url: str, **kwargs: Unpack[DataRequestParams]) -> Response method of scrapling.engines.static.FetcherClient instance
+ |      Perform a PUT request.
+ |
+ |      Any additional keyword arguments are passed to the `curl_cffi.requests.Session().request()` method.
+ |
+ |      :param url: Target URL for the request.
+ |      :param kwargs: Additional keyword arguments including:
+ |          - data: Form data to include in the request body.
+ |          - json: A JSON serializable object to include in the body of the request.
+ |          - params: Query string parameters for the request.
+ |          - headers: Headers to include in the request.
+ |          - cookies: Cookies to use in the request.
+ |          - timeout: Number of seconds to wait before timing out.
+ |          - follow_redirects: Whether to follow redirects. Defaults to True.
+ |          - max_redirects: Maximum number of redirects. Default 30, use -1 for unlimited.
+ |          - retries: Number of retry attempts. Defaults to 3.
+ |          - retry_delay: Number of seconds to wait between retry attempts. Defaults to 1 second.
+ |          - proxies: Dict of proxies to use.
+ |          - proxy: Proxy URL to use. Format: "http://username:password@localhost:8030".
+ |          - proxy_auth: HTTP basic auth for proxy, tuple of (username, password).
+ |          - auth: HTTP basic auth tuple of (username, password). Only basic auth is supported.
+ |          - verify: Whether to verify HTTPS certificates.
+ |          - cert: Tuple of (cert, key) filenames for the client certificate.
+ |          - impersonate: Browser version to impersonate. Automatically defaults to the latest available Chrome version.
+ |          - http3: Whether to use HTTP3. Defaults to False. It might be problematic if used it with `impersonate`.
+ |          - stealthy_headers: If enabled (default), it creates and adds real browser headers.
+ |      :return: A `Response` object.
+ |
+ |  ----------------------------------------------------------------------
+ |  Data descriptors defined here:
+ |
+ |  __dict__
+ |      dictionary for instance variables
+ |
+ |  __weakref__
+ |      list of weak references to the object
+ |
+ |  ----------------------------------------------------------------------
+ |  Methods inherited from scrapling.engines.toolbelt.custom.BaseFetcher:
+ |
+ |  __init__(self, *args, **kwargs)
+ |      Initialize self.  See help(type(self)) for accurate signature.
+ |
+ |  storage = SQLiteStorageSystem(storage_file: str, url: Optional[str] = None)
+ |      The recommended system to use, it's race condition safe and thread safe.
+ |      Mainly built, so the library can run in threaded frameworks like scrapy or threaded tools
+ |      > It's optimized for threaded applications, but running it without threads shouldn't make it slow.
+ |
+ |  ----------------------------------------------------------------------
+ |  Class methods inherited from scrapling.engines.toolbelt.custom.BaseFetcher:
+ |
+ |  configure(**kwargs)
+ |      Set multiple arguments for the parser at once globally
+ |
+ |      :param kwargs: The keywords can be any arguments of the following: huge_tree, keep_comments, keep_cdata, adaptive, storage, storage_args, adaptive_domain
+ |
+ |  display_config()
+ |
+ |  ----------------------------------------------------------------------
+ |  Data and other attributes inherited from scrapling.engines.toolbelt.custom.BaseFetcher:
+ |
+ |  adaptive = False
+ |
+ |  adaptive_domain = ''
+ |
+ |  huge_tree = True
+ |
+ |  keep_cdata = False
+ |
+ |  keep_comments = False
+ |
+ |  parser_keywords = ('huge_tree', 'adaptive', 'storage', 'keep_cdata', '...
+ |
+ |  storage_args = None
+
+Help on class DynamicFetcher in module scrapling.fetchers.chrome:
+
+class DynamicFetcher(scrapling.engines.toolbelt.custom.BaseFetcher)
+ |  DynamicFetcher(*args, **kwargs)
+ |
+ |  A `Fetcher` that provide many options to fetch/load websites' pages through chromium-based browsers.
+ |
+ |  Method resolution order:
+ |      DynamicFetcher
+ |      scrapling.engines.toolbelt.custom.BaseFetcher
+ |      builtins.object
+ |
+ |  Class methods defined here:
+ |
+ |  async async_fetch(url: str, **kwargs: Unpack[PlaywrightSession]) -> Response
+ |      Opens up a browser and do your request based on your chosen options below.
+ |
+ |      :param url: Target url.
+ |      :param headless: Run the browser in headless/hidden (default), or headful/visible mode.
+ |      :param disable_resources: Drop requests for unnecessary resources for a speed boost.
+ |      :param blocked_domains: A set of domain names to block requests to. Subdomains are also matched (e.g., ``"example.com"`` blocks ``"sub.example.com"`` too).
+ |      :param useragent: Pass a useragent string to be used. Otherwise the fetcher will generate a real Useragent of the same browser and use it.
+ |      :param cookies: Set cookies for the next request.
+ |      :param network_idle: Wait for the page until there are no network connections for at least 500 ms.
+ |      :param load_dom: Enabled by default, wait for all JavaScript on page(s) to fully load and execute.
+ |      :param timeout: The timeout in milliseconds that is used in all operations and waits through the page. The default is 30,000
+ |      :param wait: The time (milliseconds) the fetcher will wait after everything finishes before closing the page and returning the Response object.
+ |      :param page_action: Added for automation. A function that takes the `page` object and does the automation you need.
+ |      :param wait_selector: Wait for a specific CSS selector to be in a specific state.
+ |      :param init_script: An absolute path to a JavaScript file to be executed on page creation with this request.
+ |      :param locale: Set the locale for the browser if wanted. Defaults to the system default locale.
+ |      :param wait_selector_state: The state to wait for the selector given with `wait_selector`. The default state is `attached`.
+ |      :param real_chrome: If you have a Chrome browser installed on your device, enable this, and the Fetcher will launch an instance of your browser and use it.
+ |      :param cdp_url: Instead of launching a new browser instance, connect to this CDP URL to control real browsers through CDP.
+ |      :param google_search: Enabled by default, Scrapling will set the referer header to be as if this request came from a Google search of this website's domain name.
+ |      :param extra_headers: A dictionary of extra headers to add to the request.
+ |      :param proxy: The proxy to be used with requests, it can be a string or a dictionary with the keys 'server', 'username', and 'password' only.
+ |      :param extra_flags: A list of additional browser flags to pass to the browser on launch.
+ |      :param selector_config: The arguments that will be passed in the end while creating the final Selector's class.
+ |      :param additional_args: Additional arguments to be passed to Playwright's context as additional settings.
+ |      :return: A `Response` object.
+ |
+ |  fetch(url: str, **kwargs: Unpack[PlaywrightSession]) -> Response
+ |      Opens up a browser and do your request based on your chosen options below.
+ |
+ |      :param url: Target url.
+ |      :param headless: Run the browser in headless/hidden (default), or headful/visible mode.
+ |      :param disable_resources: Drop requests for unnecessary resources for a speed boost.
+ |      :param blocked_domains: A set of domain names to block requests to. Subdomains are also matched (e.g., ``"example.com"`` blocks ``"sub.example.com"`` too).
+ |      :param useragent: Pass a useragent string to be used. Otherwise the fetcher will generate a real Useragent of the same browser and use it.
+ |      :param cookies: Set cookies for the next request.
+ |      :param network_idle: Wait for the page until there are no network connections for at least 500 ms.
+ |      :param load_dom: Enabled by default, wait for all JavaScript on page(s) to fully load and execute.
+ |      :param timeout: The timeout in milliseconds that is used in all operations and waits through the page. The default is 30,000
+ |      :param wait: The time (milliseconds) the fetcher will wait after everything finishes before closing the page and returning the Response object.
+ |      :param page_action: Added for automation. A function that takes the `page` object and does the automation you need.
+ |      :param wait_selector: Wait for a specific CSS selector to be in a specific state.
+ |      :param init_script: An absolute path to a JavaScript file to be executed on page creation with this request.
+ |      :param locale: Set the locale for the browser if wanted. Defaults to the system default locale.
+ |      :param wait_selector_state: The state to wait for the selector given with `wait_selector`. The default state is `attached`.
+ |      :param real_chrome: If you have a Chrome browser installed on your device, enable this, and the Fetcher will launch an instance of your browser and use it.
+ |      :param cdp_url: Instead of launching a new browser instance, connect to this CDP URL to control real browsers through CDP.
+ |      :param google_search: Enabled by default, Scrapling will set the referer header to be as if this request came from a Google search of this website's domain name.
+ |      :param extra_headers: A dictionary of extra headers to add to the request.
+ |      :param proxy: The proxy to be used with requests, it can be a string or a dictionary with the keys 'server', 'username', and 'password' only.
+ |      :param extra_flags: A list of additional browser flags to pass to the browser on launch.
+ |      :param selector_config: The arguments that will be passed in the end while creating the final Selector's class.
+ |      :param additional_args: Additional arguments to be passed to Playwright's context as additional settings.
+ |      :return: A `Response` object.
+ |
+ |  ----------------------------------------------------------------------
+ |  Data descriptors defined here:
+ |
+ |  __dict__
+ |      dictionary for instance variables
+ |
+ |  __weakref__
+ |      list of weak references to the object
+ |
+ |  ----------------------------------------------------------------------
+ |  Methods inherited from scrapling.engines.toolbelt.custom.BaseFetcher:
+ |
+ |  __init__(self, *args, **kwargs)
+ |      Initialize self.  See help(type(self)) for accurate signature.
+ |
+ |  storage = SQLiteStorageSystem(storage_file: str, url: Optional[str] = None)
+ |      The recommended system to use, it's race condition safe and thread safe.
+ |      Mainly built, so the library can run in threaded frameworks like scrapy or threaded tools
+ |      > It's optimized for threaded applications, but running it without threads shouldn't make it slow.
+ |
+ |  ----------------------------------------------------------------------
+ |  Class methods inherited from scrapling.engines.toolbelt.custom.BaseFetcher:
+ |
+ |  configure(**kwargs)
+ |      Set multiple arguments for the parser at once globally
+ |
+ |      :param kwargs: The keywords can be any arguments of the following: huge_tree, keep_comments, keep_cdata, adaptive, storage, storage_args, adaptive_domain
+ |
+ |  display_config()
+ |
+ |  ----------------------------------------------------------------------
+ |  Data and other attributes inherited from scrapling.engines.toolbelt.custom.BaseFetcher:
+ |
+ |  adaptive = False
+ |
+ |  adaptive_domain = ''
+ |
+ |  huge_tree = True
+ |
+ |  keep_cdata = False
+ |
+ |  keep_comments = False
+ |
+ |  parser_keywords = ('huge_tree', 'adaptive', 'storage', 'keep_cdata', '...
+ |
+ |  storage_args = None
+

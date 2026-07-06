@@ -1,0 +1,71 @@
+{
+    "site_domain": "ebay.com",
+    "version": "1.0",
+    "fetcher": "stealthy",
+    "listing_fetcher": "stealthy",
+    "concurrency": 8,
+    "delay_min": 1.0,
+    "delay_max": 2.5,
+    "max_retries": 3,
+    "listing": {
+        "item_link_selector": "a.s-item__link",
+        "item_link_attribute": "href",
+        "next_page_selector": "a.pagination__next",
+        "next_page_attribute": "href",
+        "scroll_trigger": false,
+        "max_pages": 200
+    },
+    "detail": [
+        {
+            "field": "title",
+            "selector": "h1.x-item-title__mainTitle span",
+            "attribute": "text"
+        },
+        {
+            "field": "price",
+            "selector": "div.x-price-primary span",
+            "attribute": "text"
+        },
+        {
+            "field": "condition",
+            "selector": "div.x-item-condition-value span",
+            "attribute": "text"
+        },
+        {
+            "field": "seller",
+            "selector": "span.mbg-nw",
+            "attribute": "text"
+        },
+        {
+            "field": "item_number",
+            "selector": "div.ux-layout-section--itemId span:last-child",
+            "attribute": "text"
+        },
+        {
+            "field": "description",
+            "selector": "div#desc_wrapper iframe",
+            "attribute": "src"
+        },
+        {
+            "field": "image_urls",
+            "selector": "img.ux-image-carousel-item",
+            "attribute": "src",
+            "multiple": true
+        },
+        {
+            "field": "shipping",
+            "selector": "span.ux-textspans--BOLD",
+            "attribute": "text"
+        },
+        {
+            "field": "location",
+            "selector": "span.ux-textspans[itemprop='availableAtOrFrom']",
+            "attribute": "text"
+        },
+        {
+            "field": "returns",
+            "selector": "span.ux-labels-values__values-content",
+            "attribute": "text"
+        }
+    ]
+}

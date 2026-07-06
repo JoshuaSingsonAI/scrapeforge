@@ -1,0 +1,135 @@
+{
+    "site_domain": "chairish.com",
+    "version": "1.0",
+    "fetcher": "stealthy",
+    "listing_fetcher": "stealthy",
+    "concurrency": 4,
+    "delay_min": 1.5,
+    "delay_max": 3.5,
+    "max_retries": 3,
+    "listing": {
+        "item_link_selector": "a.product-card-photo-link",
+        "item_link_attribute": "href",
+        "item_link_prefix": "https://www.chairish.com",
+        "next_page_selector": "a[aria-label='Go to next page']",
+        "next_page_attribute": "href",
+        "scroll_trigger": false,
+        "scroll_target_selector": null,
+        "max_pages": 200
+    },
+    "detail": [
+        {
+            "field": "title",
+            "selector": "h1.product-detail-title",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "price",
+            "selector": "div.product-detail-price span.price",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "seller",
+            "selector": "a.seller-name-link, span.seller-name",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "category",
+            "selector": "ol.breadcrumb li:nth-child(2) a, nav.breadcrumbs li:nth-child(2)",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "subcategory",
+            "selector": "ol.breadcrumb li:nth-child(3) a, nav.breadcrumbs li:nth-child(3)",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "description",
+            "selector": "div.product-description-container p, div[data-testid='product-description']",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "condition",
+            "selector": "span[data-testid='condition-value'], div.product-condition span",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "dimensions",
+            "selector": "div.product-dimensions, ul.product-details li",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "material",
+            "selector": "dl.product-attributes dt:contains('Material') + dd, div[data-attribute='Material']",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "style",
+            "selector": "dl.product-attributes dt:contains('Style') + dd, div[data-attribute='Style']",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "period",
+            "selector": "dl.product-attributes dt:contains('Period') + dd, div[data-attribute='Period']",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "color",
+            "selector": "dl.product-attributes dt:contains('Color') + dd, div[data-attribute='Color']",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "shipping",
+            "selector": "div.shipping-options-container, span.shipping-label",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "favorites_count",
+            "selector": "span.favorite-count, button[aria-label*='favorite'] span",
+            "attribute": "text",
+            "multiple": false,
+            "strip": true
+        },
+        {
+            "field": "image_urls",
+            "selector": "div.product-images img, ul.product-image-list img",
+            "attribute": "src",
+            "multiple": true,
+            "separator": ";",
+            "strip": true
+        },
+        {
+            "field": "item_id",
+            "selector": "div[data-product-id], section[data-id]",
+            "attribute": "data-product-id",
+            "multiple": false,
+            "strip": true
+        }
+    ]
+}

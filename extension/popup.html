@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScrapeForge</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 270px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 14px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .logo span {
+      font-size: 22px;
+    }
+
+    .logo h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #00d4ff;
+    }
+
+    .logo sub {
+      font-size: 9px;
+      color: #64748b;
+      display: block;
+      margin-top: -2px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      flex-shrink: 0;
+    }
+
+    /* Field count badge */
+    #fields-count {
+      font-size: 10px;
+      color: #475569;
+      margin-bottom: 10px;
+      padding: 4px 8px;
+      background: #131f35;
+      border: 1px solid #1e293b;
+      border-radius: 4px;
+      min-height: 24px;
+      line-height: 1.4;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    .btn-primary {
+      background: #0ea5e9;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #0284c7;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #293548;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: #ef4444;
+      border: 1px solid #7f1d1d;
+      font-size: 11px;
+      padding: 6px 10px;
+    }
+
+    .btn-danger:hover {
+      background: #2a0a0a;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #1e293b;
+      margin: 10px 0;
+    }
+
+    .tip {
+      color: #475569;
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .tip code {
+      background: #1e293b;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #7dd3fc;
+    }
+
+    .tip strong {
+      color: #94a3b8;
+    }
+
+    .row-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .row-btns .btn {
+      margin-bottom: 0;
+    }
+
+    .row-btns .btn-danger {
+      flex-shrink: 0;
+      width: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="logo">
+    <span>🕷️</span>
+    <div>
+      <h1>ScrapeForge</h1>
+      <sub>Personal E-Commerce Scraper</sub>
+    </div>
+  </div>
+
+  <div class="status-row">
+    <div class="status-left">
+      <div class="dot"></div>
+      <span id="domain-label">Loading…</span>
+    </div>
+  </div>
+
+  <div id="fields-count">Loading field count…</div>
+
+  <div class="row-btns">
+    <button class="btn btn-primary" id="open-panel-btn" style="flex:1">
+      🔍 Open Inspector Panel
+    </button>
+    <button class="btn btn-danger" id="clear-btn" title="Clear all tagged fields for this domain">
+      ✕ Clear
+    </button>
+  </div>
+
+  <hr class="divider" />
+
+  <p class="tip">
+    <strong>How to use:</strong><br />
+    1. Click <strong>Open Inspector Panel</strong><br />
+    2. Click <strong>Inspect ON</strong> in the sidebar<br />
+    3. Hover &amp; click any element to tag it<br />
+    4. Name the field (e.g. <code>price</code>, <code>title</code>)<br />
+    5. Click <strong>⬇ Export Config JSON</strong> when done<br />
+    6. Drop the JSON in <code>configs/</code> and run:
+    <code>python cli.py run …</code>
+  </p>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>

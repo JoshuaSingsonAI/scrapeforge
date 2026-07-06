@@ -1,0 +1,14 @@
+version: "3.9"
+services:
+  scrapeforge:
+    build: .
+    volumes:
+      - ./data:/app/data
+      - ./configs:/app/configs
+      - ./logs:/app/logs
+    env_file:
+      - path: .env
+        required: false   # OK to omit in CI / fresh clone; set vars via environment: instead
+    # Override command at runtime, e.g.:
+    # docker compose run scrapeforge run configs/1stdibs.json --url "https://..."
+    command: [ "--help" ]

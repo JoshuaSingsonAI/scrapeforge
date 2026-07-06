@@ -1,0 +1,20 @@
+{
+    "include": [
+        "d:/ATG/Scraper"
+    ],
+    "exclude": [
+        "data",
+        "downloads",
+        ".venv",
+        "venv",
+        "__pycache__"
+    ],
+    "pythonVersion": "3.11",
+    "venvPath": ".",
+    "venv": ".venv",
+    "typeCheckingMode": "off",
+    "reportMissingImports": "none",
+    "reportMissingModuleSource": "none",
+    "reportUnknownVariableType": "none",
+    "reportUnknownMemberType": "none"
+}

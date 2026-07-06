@@ -1,0 +1,519 @@
+/* ScrapeForge Extension — Content Styles */
+/* Global reset on our elements */
+#sf-panel *,
+#sf-modal *,
+#sf-tooltip * {
+  box-sizing: border-box;
+  font-family: 'Segoe UI', 'Inter', sans-serif;
+}
+
+/* ── Hover highlights ──────────────────────────────────────────────────── */
+/* Primary hovered element */
+.sf-hover {
+  outline: 2px solid #00d4ff !important;
+  outline-offset: 2px !important;
+  cursor: crosshair !important;
+  background-color: rgba(0, 212, 255, 0.12) !important;
+  transition: all 0.1s ease !important;
+}
+
+/* ALL matching elements on hover (same selector family) */
+.sf-hover-all {
+  outline: 2px dashed #0ea5e9 !important;
+  outline-offset: 2px !important;
+  background-color: rgba(14, 165, 233, 0.07) !important;
+  transition: all 0.1s ease !important;
+}
+
+/* Permanently tagged / saved elements */
+.sf-tagged {
+  outline: 2px solid #22c55e !important;
+  outline-offset: 2px !important;
+  background-color: rgba(34, 197, 94, 0.06) !important;
+}
+
+/* Highlight on preview button click (fades out) */
+.sf-field-highlight {
+  outline: 2px solid #f59e0b !important;
+  outline-offset: 2px !important;
+  background-color: rgba(245, 158, 11, 0.1) !important;
+}
+
+/* ── Tooltip ───────────────────────────────────────────────────────────── */
+#sf-tooltip {
+  position: fixed;
+  z-index: 2147483647;
+  background: #0a0f1e;
+  color: #e2e8f0;
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #1e3a5f;
+  pointer-events: none;
+  max-width: 420px;
+  word-break: break-all;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+  display: none;
+}
+
+/* ── Side panel ────────────────────────────────────────────────────────── */
+#sf-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 310px;
+  height: 100vh;
+  background: #0b1120;
+  border-left: 1px solid #1e293b;
+  z-index: 2147483646;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -6px 0 30px rgba(0, 0, 0, 0.7);
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+}
+
+#sf-panel.sf-panel-open {
+  transform: translateX(0);
+}
+
+#sf-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid #1e293b;
+  background: #070d1a;
+  flex-shrink: 0;
+}
+
+#sf-panel-header h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #00d4ff;
+  letter-spacing: 0.4px;
+}
+
+#sf-toggle-btn {
+  background: #0ea5e9;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+#sf-toggle-btn:hover {
+  background: #0284c7;
+}
+
+#sf-toggle-btn.active {
+  background: #ef4444;
+}
+
+#sf-toggle-btn.active:hover {
+  background: #dc2626;
+}
+
+#sf-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+#sf-panel-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+#sf-panel-body::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+
+#sf-panel-body::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 2px;
+}
+
+.sf-section-title {
+  font-size: 9px;
+  font-weight: 700;
+  color: #475569;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.sf-divider {
+  border: none;
+  border-top: 1px solid #1e293b;
+  margin: 10px 0;
+}
+
+/* ── Listing section ───────────────────────────────────────────────────── */
+#sf-listing-section {
+  margin-bottom: 2px;
+}
+
+.sf-listing-badge {
+  background: #0c2916;
+  border: 1px solid #166534;
+  color: #22c55e;
+  font-size: 11px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.sf-listing-hint {
+  color: #475569;
+  font-size: 11px;
+  padding: 6px 0;
+  line-height: 1.5;
+}
+
+.sf-listing-detail {
+  background: #0f1e32;
+  border-radius: 5px;
+  padding: 7px 8px;
+  margin-bottom: 5px;
+}
+
+.sf-listing-detail code {
+  display: block;
+  color: #7dd3fc;
+  font-size: 10px;
+  font-family: 'Fira Code', monospace;
+  word-break: break-all;
+  margin-bottom: 3px;
+}
+
+.sf-listing-meta {
+  color: #475569;
+  font-size: 10px;
+}
+
+.sf-btn-link {
+  background: none;
+  border: none;
+  color: #60a5fa;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0 4px 0 0;
+}
+
+.sf-btn-link:hover {
+  color: #93c5fd;
+}
+
+/* ── Fields list ───────────────────────────────────────────────────────── */
+#sf-detail-section {
+  margin-top: 2px;
+}
+
+.sf-empty-hint {
+  color: #374151;
+  font-size: 11px;
+  text-align: center;
+  margin-top: 14px;
+  line-height: 1.6;
+}
+
+.sf-field-item {
+  background: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 8px 9px;
+  margin-bottom: 6px;
+}
+
+.sf-field-item:hover {
+  border-color: #334155;
+}
+
+.sf-field-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+}
+
+.sf-field-name {
+  color: #22c55e;
+  font-size: 12px;
+  font-weight: 700;
+  flex: 1;
+}
+
+.sf-field-attr-badge {
+  background: #1e3a5f;
+  color: #7dd3fc;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.sf-multi-badge {
+  background: #7c3aed;
+  color: white;
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.sf-field-selector {
+  color: #475569;
+  font-size: 10px;
+  font-family: 'Fira Code', monospace;
+  word-break: break-all;
+  margin-bottom: 2px;
+}
+
+.sf-field-count {
+  color: #374151;
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+
+.sf-field-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.sf-btn-small {
+  border: none;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sf-btn-highlight {
+  background: #1e3a5f;
+  color: #7dd3fc;
+}
+
+.sf-btn-highlight:hover {
+  background: #1e4976;
+}
+
+.sf-btn-del {
+  background: #450a0a;
+  color: #fca5a5;
+}
+
+.sf-btn-del:hover {
+  background: #7f1d1d;
+}
+
+/* ── Footer ────────────────────────────────────────────────────────────── */
+#sf-panel-footer {
+  padding: 10px;
+  border-top: 1px solid #1e293b;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+#sf-domain-info {
+  color: #374151;
+  font-size: 10px;
+  text-align: center;
+}
+
+#sf-export-btn {
+  background: linear-gradient(135deg, #166534, #15803d);
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  transition: filter 0.15s;
+}
+
+#sf-export-btn:hover {
+  filter: brightness(1.15);
+}
+
+#sf-export-btn:disabled {
+  background: #1f2937;
+  color: #374151;
+  cursor: not-allowed;
+  filter: none;
+}
+
+#sf-clear-btn {
+  background: transparent;
+  color: #ef4444;
+  border: 1px solid #3b0808;
+  padding: 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  cursor: pointer;
+  width: 100%;
+}
+
+#sf-clear-btn:hover {
+  background: #1c0606;
+}
+
+/* ── Modal ─────────────────────────────────────────────────────────────── */
+#sf-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#sf-modal {
+  background: #111827;
+  border: 1px solid #1e3a5f;
+  border-radius: 10px;
+  padding: 20px;
+  width: 360px;
+  box-shadow: 0 12px 50px rgba(0, 0, 0, 0.8);
+}
+
+#sf-modal h3 {
+  color: #00d4ff;
+  font-size: 14px;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sf-all-badge {
+  background: #0c2916;
+  border: 1px solid #166534;
+  color: #22c55e;
+  font-size: 11px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.sf-match-preview {
+  margin-bottom: 2px;
+}
+
+.sf-modal-row {
+  margin-bottom: 12px;
+}
+
+.sf-modal-label {
+  color: #6b7280;
+  font-size: 11px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.sf-modal-input,
+.sf-modal-select {
+  width: 100%;
+  background: #0b1120;
+  border: 1px solid #1e3a5f;
+  color: #e2e8f0;
+  padding: 7px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.sf-modal-input:focus,
+.sf-modal-select:focus {
+  outline: none;
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.15);
+}
+
+.sf-toggle-row label {
+  color: #94a3b8;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sf-selector-preview {
+  background: #0b1120;
+  color: #7dd3fc;
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  word-break: break-all;
+  border: 1px solid #1e293b;
+}
+
+.sf-modal-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.sf-btn-primary {
+  background: #0ea5e9;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: 1;
+}
+
+.sf-btn-primary:hover {
+  background: #0284c7;
+}
+
+.sf-btn-secondary {
+  background: #1e3a5f;
+  color: #7dd3fc;
+  border: 1px solid #1e4976;
+  padding: 8px 14px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 1;
+}
+
+.sf-btn-secondary:hover {
+  background: #1e4976;
+}
+
+.sf-btn-cancel {
+  background: transparent;
+  color: #475569;
+  border: 1px solid #1e293b;
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sf-btn-cancel:hover {
+  color: #64748b;
+  border-color: #334155;
+}

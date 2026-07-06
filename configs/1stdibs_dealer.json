@@ -1,0 +1,111 @@
+{
+    "site_domain": "1stdibs.com",
+    "version": "1.0",
+    "fetcher": "dynamic",
+    "listing_fetcher": "dynamic",
+    "concurrency": 3,
+    "delay_min": 2.0,
+    "delay_max": 5.0,
+    "max_retries": 3,
+    "listing": {
+        "item_link_selector": "a[data-tn='item-tile-title-anchor']",
+        "item_link_attribute": "href",
+        "item_link_prefix": "https://www.1stdibs.com",
+        "next_page_selector": "a[aria-label='Next page']",
+        "next_page_attribute": "href",
+        "scroll_trigger": true,
+        "scroll_target_selector": "a[data-tn='item-tile-title-anchor']:last-of-type",
+        "scroll_max_pages": 3,
+        "max_pages": 3
+    },
+    "detail": [
+        {
+            "_comment": "SINGLE field \u00e2\u20ac\u201d first match only \u00e2\u2020\u2019 one CSV column",
+            "field": "title",
+            "selector": "h1[data-tn='listing-title']",
+            "attribute": "text"
+        },
+        {
+            "_comment": "COMPOSITE field \u00e2\u20ac\u201d title + subtitle merged \u00e2\u2020\u2019 one CSV column separated by ' | '",
+            "field": "title_full",
+            "selectors": [
+                "h1[data-tn='listing-title']",
+                "p[data-tn='listing-subtitle']"
+            ],
+            "attribute": "text",
+            "separator": " | "
+        },
+        {
+            "field": "price",
+            "selector": "span[data-tn='negotiation-price']",
+            "attribute": "text"
+        },
+        {
+            "field": "dealer",
+            "selector": "a[data-tn='seller-name']",
+            "attribute": "text"
+        },
+        {
+            "field": "description",
+            "selector": "div[data-tn='item-description']",
+            "attribute": "text"
+        },
+        {
+            "field": "sku",
+            "selector": "span[data-tn='item-id']",
+            "attribute": "text"
+        },
+        {
+            "field": "category",
+            "selector": "nav[aria-label='breadcrumb'] li:last-child",
+            "attribute": "text"
+        },
+        {
+            "field": "materials",
+            "selector": "div[data-tn='materials-value']",
+            "attribute": "text"
+        },
+        {
+            "field": "dimensions",
+            "selector": "div[data-tn='dimensions-value']",
+            "attribute": "text"
+        },
+        {
+            "field": "origin",
+            "selector": "div[data-tn='origin-value']",
+            "attribute": "text"
+        },
+        {
+            "field": "period",
+            "selector": "div[data-tn='period-value']",
+            "attribute": "text"
+        },
+        {
+            "field": "condition",
+            "selector": "div[data-tn='condition-value']",
+            "attribute": "text"
+        },
+        {
+            "_comment": "MULTIPLE field \u00e2\u20ac\u201d first img src only \u00e2\u2020\u2019 one CSV column",
+            "field": "main_image",
+            "selector": "div[data-tn='product-image'] img",
+            "attribute": "src"
+        },
+        {
+            "_comment": "COMPOSITE + MULTIPLE \u00e2\u20ac\u201d all images from both lazy (data-src) and eager (src) containers \u00e2\u2020\u2019 all URLs joined by ';' in one column",
+            "field": "image_urls",
+            "selectors": [
+                "img[data-src]",
+                "div[data-tn='carousel'] img"
+            ],
+            "attribute": "data-src",
+            "multiple": true,
+            "separator": ";"
+        },
+        {
+            "field": "item_url",
+            "selector": "link[rel='canonical']",
+            "attribute": "href"
+        }
+    ]
+}

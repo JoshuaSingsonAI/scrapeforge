@@ -1,0 +1,69 @@
+{
+    "site_domain": "shopify-generic",
+    "version": "1.0",
+    "fetcher": "stealthy",
+    "listing_fetcher": "stealthy",
+    "concurrency": 10,
+    "delay_min": 0.5,
+    "delay_max": 1.5,
+    "max_retries": 3,
+    "_note": "Most Shopify stores use /products.json for structured data — update next_page_selector to match the store's pagination widget",
+    "listing": {
+        "item_link_selector": "a.product-card__title, a.product__title, a[href*='/products/']",
+        "item_link_attribute": "href",
+        "item_link_prefix": "",
+        "next_page_selector": "a[rel='next'], a.pagination__next",
+        "next_page_attribute": "href",
+        "scroll_trigger": false,
+        "max_pages": 100
+    },
+    "detail": [
+        {
+            "field": "title",
+            "selector": "h1.product__title, h1.product-single__title",
+            "attribute": "text"
+        },
+        {
+            "field": "price",
+            "selector": "span.price__current, span.product__price",
+            "attribute": "text"
+        },
+        {
+            "field": "compare_price",
+            "selector": "span.price__was, span.product__price--compare",
+            "attribute": "text"
+        },
+        {
+            "field": "description",
+            "selector": "div.product__description, div.product-single__description",
+            "attribute": "text"
+        },
+        {
+            "field": "sku",
+            "selector": "span.product__sku-number, span[itemprop='sku']",
+            "attribute": "text"
+        },
+        {
+            "field": "vendor",
+            "selector": "span.product__vendor, a.product__vendor",
+            "attribute": "text"
+        },
+        {
+            "field": "image_urls",
+            "selector": "img.product__media img, img.product-featured-media",
+            "attribute": "src",
+            "multiple": true
+        },
+        {
+            "field": "tags",
+            "selector": "a.product__tag, a.tag",
+            "attribute": "text",
+            "multiple": true
+        },
+        {
+            "field": "availability",
+            "selector": "span.product__availability, button[name='add']",
+            "attribute": "text"
+        }
+    ]
+}

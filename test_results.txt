@@ -1,0 +1,154 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.14.3, pytest-9.0.2, pluggy-1.6.0 -- C:\Program Files\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: D:\ATG\Scraper
+configfile: pytest.ini
+plugins: anyio-4.12.1, Faker-40.4.0, cov-4.1.0
+collecting ... collected 45 items
+
+tests/test_harvester.py::TestNormaliseUrl::test_already_absolute_http PASSED [  2%]
+tests/test_harvester.py::TestNormaliseUrl::test_already_absolute_https PASSED [  4%]
+tests/test_harvester.py::TestNormaliseUrl::test_relative_with_prefix PASSED [  6%]
+tests/test_harvester.py::TestNormaliseUrl::test_relative_with_prefix_trailing_slash PASSED [  8%]
+tests/test_harvester.py::TestNormaliseUrl::test_relative_with_prefix_no_leading_slash PASSED [ 11%]
+tests/test_harvester.py::TestNormaliseUrl::test_relative_no_prefix_uses_base_url PASSED [ 13%]
+tests/test_harvester.py::TestNormaliseUrl::test_relative_path_urljoin PASSED [ 15%]
+tests/test_harvester.py::TestNormaliseUrl::test_empty_prefix_and_absolute_href PASSED [ 17%]
+tests/test_harvester.py::TestExtractLinksFromPage::test_extracts_href_attributes PASSED [ 20%]
+tests/test_harvester.py::TestExtractLinksFromPage::test_extracts_text_attribute PASSED [ 22%]
+tests/test_harvester.py::TestExtractLinksFromPage::test_skips_empty_hrefs PASSED [ 24%]
+tests/test_harvester.py::TestExtractLinksFromPage::test_normalises_relative_hrefs PASSED [ 26%]
+tests/test_harvester.py::TestExtractLinksFromPage::test_empty_page_returns_empty_list PASSED [ 28%]
+tests/test_harvester.py::TestExtractLinksFromPage::test_strips_whitespace_from_href PASSED [ 31%]
+tests/test_harvester.py::TestGetNextPageUrl::test_returns_none_when_no_selector_configured PASSED [ 33%]
+tests/test_harvester.py::TestGetNextPageUrl::test_returns_none_when_element_not_found PASSED [ 35%]
+tests/test_harvester.py::TestGetNextPageUrl::test_returns_absolute_href FAILED [ 37%]
+tests/test_harvester.py::TestGetNextPageUrl::test_returns_none_for_empty_href PASSED [ 40%]
+tests/test_harvester.py::TestGetNextPageUrl::test_uses_text_attribute_for_next_page FAILED [ 42%]
+tests/test_harvester.py::TestGetNextPageUrl::test_normalises_relative_next_page_url FAILED [ 44%]
+tests/test_extractor.py::TestGetAttr::test_text_attribute PASSED         [ 46%]
+tests/test_extractor.py::TestGetAttr::test_html_attribute PASSED         [ 48%]
+tests/test_extractor.py::TestGetAttr::test_named_attribute_present PASSED [ 51%]
+tests/test_extractor.py::TestGetAttr::test_named_attribute_missing_returns_none PASSED [ 53%]
+tests/test_extractor.py::TestGetAttr::test_named_attribute_empty_string PASSED [ 55%]
+tests/test_extractor.py::TestExtractFromSelectorSingle::test_returns_first_match_text FAILED [ 57%]
+tests/test_extractor.py::TestExtractFromSelectorSingle::test_strips_whitespace_when_strip_true FAILED [ 60%]
+tests/test_extractor.py::TestExtractFromSelectorSingle::test_does_not_strip_when_strip_false FAILED [ 62%]
+tests/test_extractor.py::TestExtractFromSelectorSingle::test_returns_empty_when_no_element PASSED [ 64%]
+tests/test_extractor.py::TestExtractFromSelectorSingle::test_returns_empty_when_text_is_empty_string PASSED [ 66%]
+tests/test_extractor.py::TestExtractFromSelectorSingle::test_named_attribute_extracted FAILED [ 68%]
+tests/test_extractor.py::TestExtractFromSelectorMultiple::test_collects_all_text_values PASSED [ 71%]
+tests/test_extractor.py::TestExtractFromSelectorMultiple::test_skips_empty_text_elements PASSED [ 73%]
+tests/test_extractor.py::TestExtractFromSelectorMultiple::test_collects_src_attributes_from_images PASSED [ 75%]
+tests/test_extractor.py::TestExtractFromSelectorMultiple::test_empty_page_returns_empty PASSED [ 77%]
+tests/test_extractor.py::TestExtractField::test_single_field_returns_first_value FAILED [ 80%]
+tests/test_extractor.py::TestExtractField::test_single_field_multiple_joins_with_separator PASSED [ 82%]
+tests/test_extractor.py::TestExtractField::test_single_field_custom_separator PASSED [ 84%]
+tests/test_extractor.py::TestExtractField::test_composite_field_merges_selectors FAILED [ 86%]
+tests/test_extractor.py::TestExtractField::test_composite_field_skips_empty_selectors FAILED [ 88%]
+tests/test_extractor.py::TestExtractField::test_no_match_returns_empty_string PASSED [ 91%]
+tests/test_extractor.py::TestExtractField::test_broken_selector_returns_empty_not_crash FAILED [ 93%]
+tests/test_extractor.py::TestExtractItem::test_url_always_present PASSED [ 95%]
+tests/test_extractor.py::TestExtractItem::test_all_fields_extracted PASSED [ 97%]
+tests/test_extractor.py::TestExtractItem::test_field_failure_yields_empty_string_not_crash PASSED [100%]
+
+================================== FAILURES ===================================
+________________ TestGetNextPageUrl.test_returns_absolute_href ________________
+tests\test_harvester.py:175: in test_returns_absolute_href
+    assert result == "https://example.com/shop?page=2"
+E   AssertionError: assert None == 'https://example.com/shop?page=2'
+__________ TestGetNextPageUrl.test_uses_text_attribute_for_next_page __________
+tests\test_harvester.py:190: in test_uses_text_attribute_for_next_page
+    assert result == "https://example.com/shop?page=2"
+E   AssertionError: assert None == 'https://example.com/shop?page=2'
+__________ TestGetNextPageUrl.test_normalises_relative_next_page_url __________
+tests\test_harvester.py:201: in test_normalises_relative_next_page_url
+    assert result == "https://example.com/shop?page=2"
+E   AssertionError: assert None == 'https://example.com/shop?page=2'
+_________ TestExtractFromSelectorSingle.test_returns_first_match_text _________
+tests\test_extractor.py:91: in test_returns_first_match_text
+    assert result == ["Widget Pro"]
+E   AssertionError: assert [] == ['Widget Pro']
+E     
+E     Right contains one more item: 'Widget Pro'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     'Widget Pro',
+E     - ]
+____ TestExtractFromSelectorSingle.test_strips_whitespace_when_strip_true _____
+tests\test_extractor.py:98: in test_strips_whitespace_when_strip_true
+    assert result == ["padded"]
+E   AssertionError: assert [] == ['padded']
+E     
+E     Right contains one more item: 'padded'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     'padded',
+E     - ]
+_____ TestExtractFromSelectorSingle.test_does_not_strip_when_strip_false ______
+tests\test_extractor.py:105: in test_does_not_strip_when_strip_false
+    assert result == ["  padded  "]
+E   AssertionError: assert [] == ['  padded  ']
+E     
+E     Right contains one more item: '  padded  '
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     '  padded  ',
+E     - ]
+________ TestExtractFromSelectorSingle.test_named_attribute_extracted _________
+tests\test_extractor.py:125: in test_named_attribute_extracted
+    assert result == ["https://img.example.com/photo.jpg"]
+E   AssertionError: assert [] == ['https://img...om/photo.jpg']
+E     
+E     Right contains one more item: 'https://img.example.com/photo.jpg'
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     'https://img.example.com/photo.jpg',
+E     - ]
+___________ TestExtractField.test_single_field_returns_first_value ____________
+tests\test_extractor.py:177: in test_single_field_returns_first_value
+    assert _extract_field(page, fs) == "Widget Pro"
+E   AssertionError: assert '' == 'Widget Pro'
+E     
+E     - Widget Pro
+___________ TestExtractField.test_composite_field_merges_selectors ____________
+tests\test_extractor.py:214: in test_composite_field_merges_selectors
+    assert result == "Antique Desk ù Victorian circa 1880"
+E   AssertionError: assert '' == 'Antique Desk...an circa 1880'
+E     
+E     - Antique Desk ù Victorian circa 1880
+_________ TestExtractField.test_composite_field_skips_empty_selectors _________
+tests\test_extractor.py:238: in test_composite_field_skips_empty_selectors
+    assert result == "Main Title"
+E   AssertionError: assert '' == 'Main Title'
+E     
+E     - Main Title
+________ TestExtractField.test_broken_selector_returns_empty_not_crash ________
+tests\test_extractor.py:251: in test_broken_selector_returns_empty_not_crash
+    result = _extract_field(page, fs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+extractor.py:119: in _extract_field
+    return fs.separator.join(all_values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: sequence item 0: expected str instance, MagicMock found
+=========================== short test summary info ===========================
+FAILED tests/test_harvester.py::TestGetNextPageUrl::test_returns_absolute_href
+FAILED tests/test_harvester.py::TestGetNextPageUrl::test_uses_text_attribute_for_next_page
+FAILED tests/test_harvester.py::TestGetNextPageUrl::test_normalises_relative_next_page_url
+FAILED tests/test_extractor.py::TestExtractFromSelectorSingle::test_returns_first_match_text
+FAILED tests/test_extractor.py::TestExtractFromSelectorSingle::test_strips_whitespace_when_strip_true
+FAILED tests/test_extractor.py::TestExtractFromSelectorSingle::test_does_not_strip_when_strip_false
+FAILED tests/test_extractor.py::TestExtractFromSelectorSingle::test_named_attribute_extracted
+FAILED tests/test_extractor.py::TestExtractField::test_single_field_returns_first_value
+FAILED tests/test_extractor.py::TestExtractField::test_composite_field_merges_selectors
+FAILED tests/test_extractor.py::TestExtractField::test_composite_field_skips_empty_selectors
+FAILED tests/test_extractor.py::TestExtractField::test_broken_selector_returns_empty_not_crash
+======================== 11 failed, 34 passed in 0.66s ========================
