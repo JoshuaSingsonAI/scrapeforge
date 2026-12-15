@@ -20,4 +20,4 @@ jobs:
           pip install pytest
           if [ -f requirements.txt ]; then pip install -r requirements.txt || true; fi
       - name: Run unit tests
-        run: pytest -v tests/test_config.py tests/test_configs.py
+        run: pytest -v tests/test_config.py tests/test_configs.py tests/test_ai_enricher.py
