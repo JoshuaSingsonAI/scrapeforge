@@ -62,6 +62,10 @@ class TestHelp:
     def test_harvest_help_exits_0(self):
         assert run_cli("harvest", "--help").returncode == 0
 
+    def test_harvest_help_has_dry_run_flag(self):
+        r = run_cli("harvest", "--help")
+        assert "--dry-run" in r.stdout + r.stderr
+
     def test_extract_help_exits_0(self):
         assert run_cli("extract", "--help").returncode == 0
 
@@ -70,6 +74,10 @@ class TestHelp:
 
     def test_run_help_exits_0(self):
         assert run_cli("run", "--help").returncode == 0
+
+    def test_run_help_has_dry_run_flag(self):
+        r = run_cli("run", "--help")
+        assert "--dry-run" in r.stdout + r.stderr
 
     def test_resume_help_exits_0(self):
         assert run_cli("resume", "--help").returncode == 0
@@ -310,3 +318,195 @@ class TestRun:
         assert "0.5" in combined
         assert "1.5" in combined
         assert "10" in combined
+
+
+# ─────────────────────────────────────────────────────────────
+# --dry-run  (single-URL selector test, mocked network)
+# ─────────────────────────────────────────────────────────────
+
+class TestDryRun:
+    @staticmethod
+    def _write_sample_config(tmp_path: Path) -> Path:
+        cfg_data = {
+            "site_domain": "example.com",
+            "version": "1.0",
+            "fetcher": "static",
+            "listing_fetcher": "static",
+            "listing": {
+                "item_link_selector": "a.product",
+                "item_link_attribute": "href",
+                "next_page_selector": "a.next",
+                "next_page_attribute": "href",
+                "scroll_trigger": True,
+                "scroll_max_pages": 50,
+            },
+            "detail": [
+                {"field": "title", "selector": "h1.title", "attribute": "text"},
+                {"field": "price", "selector": "span.price", "attribute": "text"},
+            ],
+        }
+        cfg_path = tmp_path / "sample_config.json"
+        cfg_path.write_text(json.dumps(cfg_data), encoding="utf-8")
+        return cfg_path
+
+    @staticmethod
+    def _make_fake_page(css_map: dict):
+        from unittest.mock import MagicMock
+
+        page = MagicMock()
+        page.css.side_effect = lambda sel: css_map.get(sel, [])
+        return page
+
+    @staticmethod
+    def _make_el(text: str = "", attrib: dict | None = None):
+        from unittest.mock import MagicMock
+
+        el = MagicMock()
+        el.text = text
+        el.attrib = attrib or {}
+        return el
+
+    def test_run_dry_run_listing_and_single_sample_item(self, tmp_path, monkeypatch):
+        from typer.testing import CliRunner
+
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+
+        cfg_path = self._write_sample_config(tmp_path)
+        db_path = tmp_path / "should_not_exist.db"
+
+        listing_page = self._make_fake_page({
+            "a.product": [
+                self._make_el(attrib={"href": "https://example.com/item/1"}),
+                self._make_el(attrib={"href": "https://example.com/item/2"}),
+            ],
+            "a.next": [self._make_el(attrib={"href": "https://example.com/shop?page=2"})],
+        })
+        detail_page = self._make_fake_page({
+            "h1.title": [self._make_el(text="Vintage Lamp")],
+            "span.price": [self._make_el(text="$250")],
+        })
+
+        fetched_urls = []
+
+        def fake_fetch(url, fetcher_name="stealthy", **kwargs):
+            fetched_urls.append((url, fetcher_name, kwargs.get("max_retries")))
+            if url == "https://example.com/shop":
+                return listing_page
+            return detail_page
+
+        monkeypatch.setattr(cli_mod, "fetch_page", fake_fetch)
+
+        runner = CliRunner()
+        result = runner.invoke(
+            cli_mod.app,
+            ["run", str(cfg_path), "--url", "https://example.com/shop", "--dry-run", "--db", str(db_path)],
+        )
+
+        assert result.exit_code == 0, result.output
+        assert not db_path.exists()
+        # Only the listing URL + first sample item URL should be fetched (no pagination/item #2)
+        assert fetched_urls == [
+            ("https://example.com/shop", "static", 0),
+            ("https://example.com/item/1", "static", 0),
+        ]
+        assert "Vintage Lamp" in result.output
+        assert "$250" in result.output
+        assert "2/2 detail fields extracted" in result.output
+
+    def test_run_dry_run_falls_back_to_input_url_when_no_listing_links(self, tmp_path, monkeypatch):
+        from typer.testing import CliRunner
+
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+
+        cfg_path = self._write_sample_config(tmp_path)
+        db_path = tmp_path / "should_not_exist.db"
+
+        single_item_page = self._make_fake_page({
+            "a.product": [],
+            "a.next": [],
+            "h1.title": [self._make_el(text="Direct Item")],
+            "span.price": [self._make_el(text="$99")],
+        })
+
+        fetched_urls = []
+
+        def fake_fetch(url, fetcher_name="stealthy", **kwargs):
+            fetched_urls.append(url)
+            return single_item_page
+
+        monkeypatch.setattr(cli_mod, "fetch_page", fake_fetch)
+
+        runner = CliRunner()
+        result = runner.invoke(
+            cli_mod.app,
+            ["run", str(cfg_path), "--url", "https://example.com/item/99", "--dry-run", "--db", str(db_path)],
+        )
+
+        assert result.exit_code == 0, result.output
+        assert not db_path.exists()
+        assert fetched_urls == ["https://example.com/item/99"]
+        assert "Direct Item" in result.output
+        assert "$99" in result.output
+
+    def test_harvest_dry_run_tests_listing_only_without_db_writes(self, tmp_path, monkeypatch):
+        from typer.testing import CliRunner
+
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+
+        cfg_path = self._write_sample_config(tmp_path)
+        db_path = tmp_path / "should_not_exist.db"
+
+        listing_page = self._make_fake_page({
+            "a.product": [
+                self._make_el(attrib={"href": "https://example.com/item/1"}),
+                self._make_el(attrib={"href": "https://example.com/item/2"}),
+            ],
+            "a.next": [self._make_el(attrib={"href": "https://example.com/shop?page=2"})],
+        })
+
+        fetched_urls = []
+
+        def fake_fetch(url, fetcher_name="stealthy", **kwargs):
+            fetched_urls.append(url)
+            return listing_page
+
+        monkeypatch.setattr(cli_mod, "fetch_page", fake_fetch)
+
+        runner = CliRunner()
+        result = runner.invoke(
+            cli_mod.app,
+            ["harvest", str(cfg_path), "--url", "https://example.com/shop", "--dry-run", "--db", str(db_path)],
+        )
+
+        assert result.exit_code == 0, result.output
+        assert not db_path.exists()
+        assert fetched_urls == ["https://example.com/shop"]
+        assert "2 item link(s) matched" in result.output
+
+    def test_dry_run_fetch_error_exits_1(self, tmp_path, monkeypatch):
+        from typer.testing import CliRunner
+
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+        from fetchers import FetchError
+
+        cfg_path = self._write_sample_config(tmp_path)
+        db_path = tmp_path / "should_not_exist.db"
+
+        def failing_fetch(*args, **kwargs):
+            raise FetchError("connection refused")
+
+        monkeypatch.setattr(cli_mod, "fetch_page", failing_fetch)
+
+        runner = CliRunner()
+        result = runner.invoke(
+            cli_mod.app,
+            ["run", str(cfg_path), "--url", "https://example.com/shop", "--dry-run", "--db", str(db_path)],
+        )
+
+        assert result.exit_code == 1
+        assert not db_path.exists()
+        assert "Dry-run fetch failed" in result.output
