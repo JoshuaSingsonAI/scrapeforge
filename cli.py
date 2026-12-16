@@ -35,10 +35,11 @@ from db import (
     DB_PATH, init_db, create_job, get_job, list_jobs,
     set_job_status, update_job_counts, count_links, JobStatus,
 )
-from config import load_config, config_summary
-from harvester import harvest_links
-from extractor import extract_all
+from config import load_config, config_summary, ScrapeConfig, FieldSelector
+from harvester import harvest_links, _extract_links_from_page, _get_next_page_url
+from extractor import extract_all, _extract_field
 from exporter import export_csv, export_json, export_excel, generate_failed_report
+from fetchers import fetch_page, FetchError
 
 app = typer.Typer(
     name="scrapeforge",
@@ -62,6 +63,150 @@ def _require_job(job_id: str, db_path: Path = DB_PATH) -> dict:
         console.print(f"[red bold]Job not found: {job_id}")
         raise typer.Exit(1)
     return dict(row)
+
+
+def _count_field_matches(page, fs: FieldSelector) -> int:
+    """Count total CSS element matches across all selectors for a field."""
+    total = 0
+    for sel in fs.all_selectors:
+        try:
+            total += len(page.css(sel))
+        except Exception:
+            pass
+    return total
+
+
+def dry_run_selectors(url: str, cfg: ScrapeConfig, include_detail: bool = True) -> dict:
+    """
+    Fetch a single sample URL and test configured selectors without full crawl or DB writes.
+
+    When include_detail is True, also tests detail selectors against the first harvested
+    item link (or falls back to the input URL if no listing links matched).
+    """
+    listing_page = fetch_page(
+        url,
+        cfg.listing_fetcher,
+        delay_min=cfg.delay_min,
+        delay_max=cfg.delay_max,
+        max_retries=0,
+    )
+    links = _extract_links_from_page(listing_page, cfg.listing, url)
+    unique_links = list(dict.fromkeys(links))
+    next_url = _get_next_page_url(listing_page, cfg.listing, url)
+
+    report: dict = {
+        "url": url,
+        "domain": cfg.site_domain,
+        "listing": {
+            "item_link_selector": cfg.listing.item_link_selector,
+            "match_count": len(unique_links),
+            "sample_links": unique_links[:5],
+            "next_page_selector": cfg.listing.next_page_selector,
+            "next_page_url": next_url,
+        },
+        "detail_url": None,
+        "detail_source": None,
+        "detail": [],
+    }
+
+    if include_detail:
+        if unique_links:
+            detail_url = unique_links[0]
+            detail_page = fetch_page(
+                detail_url,
+                cfg.fetcher,
+                delay_min=cfg.delay_min,
+                delay_max=cfg.delay_max,
+                max_retries=0,
+            )
+            detail_source = "sample_item"
+        else:
+            detail_url = url
+            detail_page = listing_page
+            detail_source = "input_url_fallback"
+
+        report["detail_url"] = detail_url
+        report["detail_source"] = detail_source
+        report["detail"] = [
+            {
+                "field": fs.field,
+                "selectors": fs.all_selectors,
+                "attribute": fs.attribute,
+                "match_count": _count_field_matches(detail_page, fs),
+                "value": _extract_field(detail_page, fs),
+            }
+            for fs in cfg.detail
+        ]
+
+    return report
+
+
+def _render_dry_run_report(report: dict) -> None:
+    """Render dry-run selector match results to the console."""
+    console.rule(f"[bold cyan]Dry Run - {report['domain']} (single-URL selector test)")
+    console.print(f"  Sample URL : {report['url']}")
+    console.print("  [dim]No crawl, database writes, or output files were performed.[/dim]\n")
+
+    listing = report["listing"]
+    lt = Table(title="Listing Selectors", show_header=True, header_style="bold cyan")
+    lt.add_column("Selector")
+    lt.add_column("Matches", justify="right")
+    lt.add_column("Sample / Result")
+
+    sample_preview = ", ".join(listing["sample_links"][:3]) if listing["sample_links"] else "(none)"
+    lt.add_row(listing["item_link_selector"], str(listing["match_count"]), sample_preview)
+    if listing["next_page_selector"]:
+        next_matches = "1" if listing["next_page_url"] else "0"
+        lt.add_row(listing["next_page_selector"], next_matches, listing["next_page_url"] or "(none)")
+    console.print(lt)
+
+    if report["detail_url"] is not None:
+        source_note = (
+            "first harvested link"
+            if report["detail_source"] == "sample_item"
+            else "input URL (0 listing links matched)"
+        )
+        console.print(f"\n  Detail URL : {report['detail_url']} [dim]({source_note})[/dim]")
+        dt = Table(title="Detail Selectors", show_header=True, header_style="bold cyan")
+        dt.add_column("Field", style="cyan")
+        dt.add_column("Selector(s)")
+        dt.add_column("Attr")
+        dt.add_column("Matches", justify="right")
+        dt.add_column("Extracted Value")
+
+        matched_fields = 0
+        for row in report["detail"]:
+            val = row["value"]
+            if val:
+                matched_fields += 1
+            preview = (val[:77] + "...") if len(val) > 80 else (val or "(empty)")
+            dt.add_row(
+                row["field"],
+                ", ".join(row["selectors"]),
+                row["attribute"],
+                str(row["match_count"]),
+                preview,
+            )
+        console.print(dt)
+        console.print(
+            f"\n[bold green]OK Dry run complete:[/bold green] "
+            f"{matched_fields}/{len(report['detail'])} detail fields extracted."
+        )
+    else:
+        console.print(
+            f"\n[bold green]OK Dry run complete:[/bold green] "
+            f"{listing['match_count']} item link(s) matched."
+        )
+
+
+def _execute_dry_run(url: str, cfg: ScrapeConfig, include_detail: bool = True) -> None:
+    """Run dry-run selector testing and exit 1 if fetching fails."""
+    try:
+        report = dry_run_selectors(url, cfg, include_detail=include_detail)
+    except (FetchError, ValueError) as e:
+        console.print(f"[red bold]Dry-run fetch failed: {e}")
+        raise typer.Exit(1)
+    _render_dry_run_report(report)
 
 
 # ── Commands ──────────────────────────────────────────────────────────────────
@@ -92,18 +237,23 @@ def harvest(
     config: Path = typer.Argument(..., help="Path to selector config JSON"),
     url: str = typer.Option(..., "--url", "-u", help="Start URL (shop listing page)"),
     db: Path = typer.Option(DB_PATH, "--db", help="Override SQLite database path"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Test listing selectors on a single sample URL without full crawl or DB writes"),
 ):
     """
     [bold]Harvest[/bold] all item links from a shop listing page.
     Stores results in the database (status=PENDING). Prints job ID.
     """
-    init_db(db)
-
     try:
         cfg = load_config(config)
     except (FileNotFoundError, ValueError) as e:
         console.print(f"[red bold]Config error: {e}")
         raise typer.Exit(1)
+
+    if dry_run:
+        _execute_dry_run(url, cfg, include_detail=False)
+        return
+
+    init_db(db)
 
     job_id = create_job(url, str(config), str(_resolve_output_dir("__placeholder__")), db)
     output_dir = _resolve_output_dir(job_id)
@@ -192,15 +342,11 @@ def run(
     delay_min: Optional[float] = typer.Option(None, "--delay-min", help="Min polite delay (s). Overrides config value."),
     delay_max: Optional[float] = typer.Option(None, "--delay-max", help="Max polite delay (s). Overrides config value."),
     concurrency: Optional[int] = typer.Option(None, "--concurrency", "-c", help="Parallel workers. Overrides config value."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Test selectors on a single sample URL without full crawl or DB writes"),
 ):
     """
     [bold]Full pipeline[/bold]: harvest -> extract -> export in one command.
     """
-    # Step 1: Harvest
-    typer.echo("")
-    console.rule("[bold cyan]Step 1/3 - Link Harvest")
-    # Inline harvest
-    init_db(db)
     try:
         cfg = load_config(config)
     except (FileNotFoundError, ValueError) as e:
@@ -215,6 +361,15 @@ def run(
         cfg.delay_max = max(delay_max, cfg.delay_min)  # ensure min <= max
     if concurrency is not None:
         cfg.concurrency = max(1, concurrency)
+
+    if dry_run:
+        _execute_dry_run(url, cfg, include_detail=True)
+        return
+
+    # Step 1: Harvest
+    typer.echo("")
+    console.rule("[bold cyan]Step 1/3 - Link Harvest")
+    init_db(db)
 
     console.print(
         f"  [dim]Rate: {cfg.delay_min}–{cfg.delay_max}s delay · {cfg.concurrency} workers[/dim]"
