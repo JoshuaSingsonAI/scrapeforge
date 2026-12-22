@@ -510,3 +510,427 @@ class TestDryRun:
         assert result.exit_code == 1
         assert not db_path.exists()
         assert "Dry-run fetch failed" in result.output
+
+    def test_run_dry_run_applies_delay_overrides_and_clamps_delay_max(self, tmp_path, monkeypatch):
+        from typer.testing import CliRunner
+
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+
+        cfg_path = self._write_sample_config(tmp_path)
+        db_path = tmp_path / "should_not_exist.db"
+        captured_calls = []
+
+        single_page = self._make_fake_page({
+            "a.product": [],
+            "h1.title": [self._make_el(text="Lamp")],
+            "span.price": [self._make_el(text="$50")],
+        })
+
+        def fake_fetch(url, fetcher_name="stealthy", **kwargs):
+            captured_calls.append((url, fetcher_name, kwargs.get("delay_min"), kwargs.get("delay_max")))
+            return single_page
+
+        monkeypatch.setattr(cli_mod, "fetch_page", fake_fetch)
+
+        runner = CliRunner()
+        result = runner.invoke(
+            cli_mod.app,
+            [
+                "run",
+                str(cfg_path),
+                "--url",
+                "https://example.com/item/1",
+                "--delay-min",
+                "2.5",
+                "--delay-max",
+                "1.0",
+                "--concurrency",
+                "0",
+                "--dry-run",
+                "--db",
+                str(db_path),
+            ],
+        )
+
+        assert result.exit_code == 0, result.output
+        assert not db_path.exists()
+        assert captured_calls == [("https://example.com/item/1", "static", 2.5, 2.5)]
+
+    def test_run_dry_run_detail_fetch_error_exits_1(self, tmp_path, monkeypatch):
+        from typer.testing import CliRunner
+
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+        from fetchers import FetchError
+
+        cfg_path = self._write_sample_config(tmp_path)
+        db_path = tmp_path / "should_not_exist.db"
+
+        listing_page = self._make_fake_page({
+            "a.product": [self._make_el(attrib={"href": "https://example.com/item/1"})],
+            "a.next": [],
+        })
+
+        def fake_fetch(url, fetcher_name="stealthy", **kwargs):
+            if url == "https://example.com/shop":
+                return listing_page
+            raise FetchError("detail page 403")
+
+        monkeypatch.setattr(cli_mod, "fetch_page", fake_fetch)
+
+        runner = CliRunner()
+        result = runner.invoke(
+            cli_mod.app,
+            ["run", str(cfg_path), "--url", "https://example.com/shop", "--dry-run", "--db", str(db_path)],
+        )
+
+        assert result.exit_code == 1
+        assert not db_path.exists()
+        assert "Dry-run fetch failed: detail page 403" in result.output
+
+    def test_dry_run_value_error_exits_1(self, tmp_path, monkeypatch):
+        from typer.testing import CliRunner
+
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+
+        cfg_path = self._write_sample_config(tmp_path)
+
+        def bad_fetcher(*args, **kwargs):
+            raise ValueError("Unknown fetcher 'invalid'")
+
+        monkeypatch.setattr(cli_mod, "fetch_page", bad_fetcher)
+
+        runner = CliRunner()
+        result = runner.invoke(
+            cli_mod.app,
+            ["harvest", str(cfg_path), "--url", "https://example.com/shop", "--dry-run"],
+        )
+
+        assert result.exit_code == 1
+        assert "Dry-run fetch failed: Unknown fetcher 'invalid'" in result.output
+
+    @pytest.mark.parametrize("subcommand", ["run", "harvest"])
+    def test_dry_run_missing_config_exits_1_without_fetching(self, tmp_path, monkeypatch, subcommand):
+        from typer.testing import CliRunner
+
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+
+        called = False
+
+        def unexpected_fetch(*args, **kwargs):
+            nonlocal called
+            called = True
+            raise AssertionError("fetch_page should not be called when config fails to load")
+
+        monkeypatch.setattr(cli_mod, "fetch_page", unexpected_fetch)
+
+        runner = CliRunner()
+        result = runner.invoke(
+            cli_mod.app,
+            [subcommand, str(tmp_path / "missing.json"), "--url", "https://example.com/shop", "--dry-run"],
+        )
+
+        assert result.exit_code == 1
+        assert not called
+        assert "Config error" in result.output
+
+
+class TestDryRunSelectors:
+    def test_count_field_matches_single_and_composite(self):
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+        from config import FieldSelector
+
+        page = TestDryRun._make_fake_page({
+            "h1.title": [TestDryRun._make_el("A"), TestDryRun._make_el("B"), TestDryRun._make_el("C")],
+            "p.subtitle": [TestDryRun._make_el("Sub")],
+        })
+
+        single = FieldSelector(field="title", selector="h1.title", attribute="text")
+        composite = FieldSelector(field="full_title", selectors=["h1.title", "p.subtitle"], attribute="text")
+        missing = FieldSelector(field="sku", selector="span.sku", attribute="text")
+
+        assert cli_mod._count_field_matches(page, single) == 3
+        assert cli_mod._count_field_matches(page, composite) == 4
+        assert cli_mod._count_field_matches(page, missing) == 0
+
+    def test_count_field_matches_skips_selector_errors(self):
+        from unittest.mock import MagicMock
+
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+        from config import FieldSelector
+
+        page = MagicMock()
+
+        def css_side_effect(sel):
+            if sel == "bad[[[":
+                raise RuntimeError("invalid CSS selector")
+            return [TestDryRun._make_el("Ok1"), TestDryRun._make_el("Ok2")]
+
+        page.css.side_effect = css_side_effect
+        composite = FieldSelector(field="mixed", selectors=["bad[[[", "span.good"], attribute="text")
+
+        assert cli_mod._count_field_matches(page, composite) == 2
+
+    def test_dry_run_selectors_deduplicates_and_caps_sample_links(self, monkeypatch):
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+        from config import FieldSelector, ListingConfig, ScrapeConfig
+
+        raw_hrefs = [
+            "https://example.com/item/1",
+            "https://example.com/item/2",
+            "https://example.com/item/1",  # duplicate should be collapsed
+            "/item/3",
+            "/item/4",
+            "/item/5",
+            "/item/6",
+        ]
+        listing_page = TestDryRun._make_fake_page({
+            "a.product": [TestDryRun._make_el(attrib={"href": href}) for href in raw_hrefs],
+            "a.next": [],
+        })
+        monkeypatch.setattr(cli_mod, "fetch_page", lambda *args, **kwargs: listing_page)
+
+        cfg = ScrapeConfig(
+            site_domain="example.com",
+            version="1.0",
+            fetcher="stealthy",
+            listing_fetcher="dynamic",
+            listing=ListingConfig(item_link_selector="a.product", next_page_selector=None),
+            detail=[FieldSelector(field="title", selector="h1.title")],
+        )
+
+        report = cli_mod.dry_run_selectors("https://example.com/shop", cfg, include_detail=False)
+
+        assert report["listing"]["match_count"] == 6
+        assert report["listing"]["sample_links"] == [
+            "https://example.com/item/1",
+            "https://example.com/item/2",
+            "https://example.com/item/3",
+            "https://example.com/item/4",
+            "https://example.com/item/5",
+        ]
+        assert report["listing"]["next_page_selector"] is None
+        assert report["listing"]["next_page_url"] is None
+        assert report["detail_url"] is None
+        assert report["detail_source"] is None
+        assert report["detail"] == []
+
+    def test_dry_run_selectors_uses_distinct_fetchers_and_reports_composite_and_multiple_fields(self, monkeypatch):
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+        from config import FieldSelector, ListingConfig, ScrapeConfig
+
+        listing_page = TestDryRun._make_fake_page({
+            "a.product": [TestDryRun._make_el(attrib={"href": "https://example.com/item/10"})],
+            "a.next": [TestDryRun._make_el(attrib={"href": "/shop?page=2"})],
+        })
+        detail_page = TestDryRun._make_fake_page({
+            "h1.title": [TestDryRun._make_el(text="Oak Chair")],
+            "p.subtitle": [TestDryRun._make_el(text="Mid-Century")],
+            "img.gallery": [
+                TestDryRun._make_el(attrib={"src": "https://cdn.example.com/1.jpg"}),
+                TestDryRun._make_el(attrib={"src": "https://cdn.example.com/2.jpg"}),
+            ],
+        })
+
+        fetch_calls = []
+
+        def fake_fetch(url, fetcher_name="stealthy", **kwargs):
+            fetch_calls.append((url, fetcher_name, kwargs.get("delay_min"), kwargs.get("delay_max"), kwargs.get("max_retries")))
+            return listing_page if url == "https://example.com/shop" else detail_page
+
+        monkeypatch.setattr(cli_mod, "fetch_page", fake_fetch)
+
+        cfg = ScrapeConfig(
+            site_domain="example.com",
+            version="1.0",
+            fetcher="stealthy",
+            listing_fetcher="dynamic",
+            delay_min=0.25,
+            delay_max=0.75,
+            listing=ListingConfig(item_link_selector="a.product", next_page_selector="a.next"),
+            detail=[
+                FieldSelector(
+                    field="full_title",
+                    selectors=["h1.title", "p.subtitle"],
+                    attribute="text",
+                    separator=" - ",
+                ),
+                FieldSelector(
+                    field="images",
+                    selector="img.gallery",
+                    attribute="src",
+                    multiple=True,
+                    separator=";",
+                ),
+                FieldSelector(field="missing", selector="span.none", attribute="text"),
+            ],
+        )
+
+        report = cli_mod.dry_run_selectors("https://example.com/shop", cfg, include_detail=True)
+
+        assert fetch_calls == [
+            ("https://example.com/shop", "dynamic", 0.25, 0.75, 0),
+            ("https://example.com/item/10", "stealthy", 0.25, 0.75, 0),
+        ]
+        assert report["listing"]["next_page_url"] == "https://example.com/shop?page=2"
+        assert report["detail_url"] == "https://example.com/item/10"
+        assert report["detail_source"] == "sample_item"
+        assert report["detail"] == [
+            {
+                "field": "full_title",
+                "selectors": ["h1.title", "p.subtitle"],
+                "attribute": "text",
+                "match_count": 2,
+                "value": "Oak Chair - Mid-Century",
+            },
+            {
+                "field": "images",
+                "selectors": ["img.gallery"],
+                "attribute": "src",
+                "match_count": 2,
+                "value": "https://cdn.example.com/1.jpg;https://cdn.example.com/2.jpg",
+            },
+            {
+                "field": "missing",
+                "selectors": ["span.none"],
+                "attribute": "text",
+                "match_count": 0,
+                "value": "",
+            },
+        ]
+
+
+class TestDryRunReportRendering:
+    @staticmethod
+    def _capture_render(monkeypatch, report: dict) -> str:
+        import io
+        from rich.console import Console
+
+        sys.path.insert(0, str(ROOT))
+        import cli as cli_mod
+
+        buf = io.StringIO()
+        test_console = Console(file=buf, force_terminal=False, no_color=True, width=220)
+        monkeypatch.setattr(cli_mod, "console", test_console)
+        cli_mod._render_dry_run_report(report)
+        return buf.getvalue()
+
+    def test_render_listing_only_zero_matches_and_unmatched_next_page(self, monkeypatch):
+        output = self._capture_render(monkeypatch, {
+            "url": "https://example.com/empty",
+            "domain": "example.com",
+            "listing": {
+                "item_link_selector": "a.product",
+                "match_count": 0,
+                "sample_links": [],
+                "next_page_selector": "a.next",
+                "next_page_url": None,
+            },
+            "detail_url": None,
+            "detail_source": None,
+            "detail": [],
+        })
+
+        assert "Dry Run - example.com" in output
+        assert "a.product" in output
+        assert "a.next" in output
+        assert "(none)" in output
+        assert "0 item link(s) matched." in output
+        assert "Detail Selectors" not in output
+
+    def test_render_listing_limits_sample_preview_to_three_links(self, monkeypatch):
+        samples = [f"https://example.com/item/{i}" for i in range(1, 6)]
+        output = self._capture_render(monkeypatch, {
+            "url": "https://example.com/shop",
+            "domain": "example.com",
+            "listing": {
+                "item_link_selector": "a.product",
+                "match_count": 5,
+                "sample_links": samples,
+                "next_page_selector": None,
+                "next_page_url": None,
+            },
+            "detail_url": None,
+            "detail_source": None,
+            "detail": [],
+        })
+
+        assert "https://example.com/item/1" in output
+        assert "https://example.com/item/2" in output
+        assert "https://example.com/item/3" in output
+        assert "https://example.com/item/4" not in output
+        assert "https://example.com/item/5" not in output
+        assert "5 item link(s) matched." in output
+
+    def test_render_detail_truncates_long_value_and_counts_matched_fields(self, monkeypatch):
+        long_title = "X" * 95
+        output = self._capture_render(monkeypatch, {
+            "url": "https://example.com/shop",
+            "domain": "example.com",
+            "listing": {
+                "item_link_selector": "a.product",
+                "match_count": 1,
+                "sample_links": ["https://example.com/item/1"],
+                "next_page_selector": "a.next",
+                "next_page_url": "https://example.com/shop?page=2",
+            },
+            "detail_url": "https://example.com/item/1",
+            "detail_source": "sample_item",
+            "detail": [
+                {
+                    "field": "title",
+                    "selectors": ["h1.title"],
+                    "attribute": "text",
+                    "match_count": 1,
+                    "value": long_title,
+                },
+                {
+                    "field": "price",
+                    "selectors": ["span.price"],
+                    "attribute": "text",
+                    "match_count": 0,
+                    "value": "",
+                },
+            ],
+        })
+
+        assert "(first harvested link)" in output
+        assert ("X" * 77) + "..." in output
+        assert "X" * 78 not in output
+        assert "(empty)" in output
+        assert "1/2 detail fields extracted." in output
+
+    def test_render_detail_input_url_fallback_note(self, monkeypatch):
+        output = self._capture_render(monkeypatch, {
+            "url": "https://example.com/item/direct",
+            "domain": "example.com",
+            "listing": {
+                "item_link_selector": "a.product",
+                "match_count": 0,
+                "sample_links": [],
+                "next_page_selector": None,
+                "next_page_url": None,
+            },
+            "detail_url": "https://example.com/item/direct",
+            "detail_source": "input_url_fallback",
+            "detail": [
+                {
+                    "field": "title",
+                    "selectors": ["h1.title"],
+                    "attribute": "text",
+                    "match_count": 1,
+                    "value": "Direct Product",
+                },
+            ],
+        })
+
+        assert "(input URL (0 listing links matched))" in output
+        assert "Direct Product" in output
+        assert "1/1 detail fields extracted." in output
