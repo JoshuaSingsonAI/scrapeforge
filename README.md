@@ -51,10 +51,11 @@ scrapeforge/
 ├── ai_enricher.py          ← Free local AI field enrichment via Ollama
 ├── selector_schema.json    ← JSON Schema for config validation
 ├── configs/
-│   ├── 1stdibs.json        ← Ready-to-use 1stdibs config
-│   ├── ebay.json           ← Ready-to-use eBay config
-│   ├── chairish.json       ← Ready-to-use Chairish config
-│   └── shopify_generic.json
+│   ├── 1stdibs.json            ← Ready-to-use 1stdibs config
+│   ├── ebay.json               ← Ready-to-use eBay config
+│   ├── chairish.json           ← Ready-to-use Chairish config
+│   ├── shopify_generic.json
+│   └── woocommerce_generic.json
 ├── extension/              ← Chrome Extension (visual element picker)
 ├── tests/                  ← pytest unit + integration tests (235 tests)
 ├── data/
