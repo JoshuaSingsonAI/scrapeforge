@@ -1,0 +1,80 @@
+{
+    "site_domain": "woocommerce-generic",
+    "version": "1.0",
+    "fetcher": "stealthy",
+    "listing_fetcher": "stealthy",
+    "concurrency": 8,
+    "delay_min": 0.5,
+    "delay_max": 1.5,
+    "max_retries": 3,
+    "_note": "Generic WooCommerce storefront template (Storefront & standard WP themes) — update item_link_prefix or selectors if the store uses custom permalinks",
+    "listing": {
+        "item_link_selector": "ul.products li.product a.woocommerce-LoopProduct-link, a.woocommerce-loop-product__link, li.product a[href*='/product/']",
+        "item_link_attribute": "href",
+        "item_link_prefix": "",
+        "next_page_selector": "nav.woocommerce-pagination a.next, a.next.page-numbers",
+        "next_page_attribute": "href",
+        "scroll_trigger": false,
+        "max_pages": 100
+    },
+    "detail": [
+        {
+            "field": "title",
+            "selector": "h1.product_title, h1.entry-title",
+            "attribute": "text"
+        },
+        {
+            "field": "price",
+            "selector": "p.price ins span.woocommerce-Price-amount, p.price span.woocommerce-Price-amount, span.price span.woocommerce-Price-amount",
+            "attribute": "text"
+        },
+        {
+            "field": "regular_price",
+            "selector": "p.price del span.woocommerce-Price-amount, span.price del span.woocommerce-Price-amount",
+            "attribute": "text"
+        },
+        {
+            "field": "description",
+            "selector": "div#tab-description, div.woocommerce-product-details__short-description",
+            "attribute": "text"
+        },
+        {
+            "field": "short_description",
+            "selector": "div.woocommerce-product-details__short-description",
+            "attribute": "text"
+        },
+        {
+            "field": "sku",
+            "selector": "span.sku_wrapper span.sku, span.sku",
+            "attribute": "text"
+        },
+        {
+            "field": "categories",
+            "selector": "span.posted_in a",
+            "attribute": "text",
+            "multiple": true
+        },
+        {
+            "field": "tags",
+            "selector": "span.tagged_as a",
+            "attribute": "text",
+            "multiple": true
+        },
+        {
+            "field": "image_urls",
+            "selector": "div.woocommerce-product-gallery__image img, figure.woocommerce-product-gallery__wrapper img",
+            "attribute": "src",
+            "multiple": true
+        },
+        {
+            "field": "availability",
+            "selector": "p.stock, div.stock, button.single_add_to_cart_button",
+            "attribute": "text"
+        },
+        {
+            "field": "rating",
+            "selector": "div.woocommerce-product-rating strong.rating, div.star-rating span strong",
+            "attribute": "text"
+        }
+    ]
+}

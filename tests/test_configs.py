@@ -21,7 +21,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import jsonschema
-from config import load_config, ScrapeConfig
+from config import load_config, config_summary, ScrapeConfig
 
 ROOT        = Path(__file__).parent.parent
 CONFIGS_DIR = ROOT / "configs"
@@ -55,9 +55,14 @@ class TestInfrastructure:
         assert len(config_files) > 0, "No .json files found in configs/"
 
     def test_known_configs_present(self):
-        """The three bundled configs should always exist."""
+        """The bundled configs should always exist."""
         names = {f.name for f in config_files}
-        for expected in ("ebay.json", "shopify_generic.json", "1stdibs.json"):
+        for expected in (
+            "ebay.json",
+            "shopify_generic.json",
+            "1stdibs.json",
+            "woocommerce_generic.json",
+        ):
             assert expected in names, f"Expected bundled config '{expected}' not found in configs/"
 
 
@@ -162,3 +167,52 @@ class TestConfigSchema:
                 assert sel.strip(), (
                     f"{config_path.name}: field '{fs.field}' has empty string in 'selectors' list"
                 )
+
+
+class TestWooCommerceConfig:
+    """Dedicated schema and storefront selector checks for woocommerce_generic.json."""
+
+    WC_PATH = CONFIGS_DIR / "woocommerce_generic.json"
+
+    def test_woocommerce_config_schema_and_load(self, schema: dict):
+        data = json.loads(self.WC_PATH.read_text(encoding="utf-8"))
+        jsonschema.validate(instance=data, schema=schema)
+        cfg = load_config(self.WC_PATH)
+        assert cfg.site_domain == "woocommerce-generic"
+        assert cfg.fetcher == "stealthy"
+        assert cfg.listing_fetcher == "stealthy"
+
+    def test_woocommerce_listing_pagination_selectors(self):
+        cfg = load_config(self.WC_PATH)
+        assert "woocommerce-LoopProduct-link" in cfg.listing.item_link_selector
+        assert cfg.listing.next_page_selector is not None
+        assert "woocommerce-pagination" in cfg.listing.next_page_selector
+        assert cfg.listing.scroll_trigger is False
+
+    def test_woocommerce_expected_detail_fields(self):
+        cfg = load_config(self.WC_PATH)
+        expected_fields = {
+            "title",
+            "price",
+            "regular_price",
+            "description",
+            "short_description",
+            "sku",
+            "categories",
+            "tags",
+            "image_urls",
+            "availability",
+            "rating",
+        }
+        assert expected_fields.issubset(set(cfg.detail_fields))
+        by_field = {fs.field: fs for fs in cfg.detail}
+        assert by_field["image_urls"].multiple is True
+        assert by_field["image_urls"].attribute == "src"
+        assert by_field["categories"].multiple is True
+        assert by_field["tags"].multiple is True
+
+    def test_woocommerce_config_summary(self):
+        cfg = load_config(self.WC_PATH)
+        summary = config_summary(cfg)
+        assert summary["Domain"] == "woocommerce-generic"
+        assert summary["Pagination"] == "yes"
