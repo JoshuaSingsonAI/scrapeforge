@@ -55,7 +55,8 @@ scrapeforge/
 │   ├── ebay.json               ← Ready-to-use eBay config
 │   ├── chairish.json           ← Ready-to-use Chairish config
 │   ├── shopify_generic.json
-│   └── woocommerce_generic.json
+│   ├── woocommerce_generic.json
+│   └── bigcommerce_generic.json
 ├── extension/              ← Chrome Extension (visual element picker)
 ├── tests/                  ← pytest unit + integration tests (235 tests)
 ├── data/
