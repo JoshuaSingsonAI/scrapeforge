@@ -1,0 +1,74 @@
+{
+    "site_domain": "bigcommerce-generic",
+    "version": "1.0",
+    "fetcher": "stealthy",
+    "listing_fetcher": "stealthy",
+    "concurrency": 8,
+    "delay_min": 0.5,
+    "delay_max": 1.5,
+    "max_retries": 3,
+    "_note": "Generic BigCommerce storefront template (Cornerstone & standard Stencil themes) — update item_link_prefix or selectors if the store uses a custom theme",
+    "listing": {
+        "item_link_selector": "ul.productGrid li.product article.card a.card-figure__link, ul.productGrid li.product h4.card-title a, ul.productGrid li.product h3.card-title a, article.card figure.card-figure a",
+        "item_link_attribute": "href",
+        "item_link_prefix": "",
+        "next_page_selector": "li.pagination-item--next a.pagination-link, nav.pagination a[rel='next']",
+        "next_page_attribute": "href",
+        "scroll_trigger": false,
+        "max_pages": 100
+    },
+    "detail": [
+        {
+            "field": "title",
+            "selector": "h1.productView-title",
+            "attribute": "text"
+        },
+        {
+            "field": "price",
+            "selector": "div.productView-price span.price--withoutTax, div.productView-price span.price--withTax, span[data-product-price-without-tax], span[data-product-price-with-tax]",
+            "attribute": "text"
+        },
+        {
+            "field": "regular_price",
+            "selector": "div.productView-price span.price--non-sale, div.productView-price span.price--rrp, span[data-product-non-sale-price-without-tax]",
+            "attribute": "text"
+        },
+        {
+            "field": "description",
+            "selector": "div#tab-description, div.productView-description",
+            "attribute": "text"
+        },
+        {
+            "field": "sku",
+            "selector": "dd.productView-info-value[data-product-sku], dd[data-product-sku], span[data-product-sku]",
+            "attribute": "text"
+        },
+        {
+            "field": "brand",
+            "selector": "h2.productView-brand a, h2.productView-brand span, a.productView-brand",
+            "attribute": "text"
+        },
+        {
+            "field": "categories",
+            "selector": "ul.breadcrumbs li.breadcrumb a",
+            "attribute": "text",
+            "multiple": true
+        },
+        {
+            "field": "image_urls",
+            "selector": "figure.productView-image img, ul.productView-thumbnails a.productView-thumbnail-link img, img.productView-image--default",
+            "attribute": "src",
+            "multiple": true
+        },
+        {
+            "field": "availability",
+            "selector": "div.productView-info dd[data-product-stock], input#form-action-addToCart, button#form-action-addToCart",
+            "attribute": "text"
+        },
+        {
+            "field": "rating",
+            "selector": "span.productView-rating, div.productView-rating",
+            "attribute": "text"
+        }
+    ]
+}

@@ -122,6 +122,7 @@ class TestValidate:
         "configs/shopify_generic.json",
         "configs/chairish.json",
         "configs/woocommerce_generic.json",
+        "configs/bigcommerce_generic.json",
     ]
 
     @pytest.mark.parametrize("config", VALID_CONFIGS)

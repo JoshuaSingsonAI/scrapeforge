@@ -62,6 +62,7 @@ class TestInfrastructure:
             "shopify_generic.json",
             "1stdibs.json",
             "woocommerce_generic.json",
+            "bigcommerce_generic.json",
         ):
             assert expected in names, f"Expected bundled config '{expected}' not found in configs/"
 
@@ -215,4 +216,51 @@ class TestWooCommerceConfig:
         cfg = load_config(self.WC_PATH)
         summary = config_summary(cfg)
         assert summary["Domain"] == "woocommerce-generic"
+        assert summary["Pagination"] == "yes"
+
+
+class TestBigCommerceConfig:
+    """Dedicated schema and storefront selector checks for bigcommerce_generic.json."""
+
+    BC_PATH = CONFIGS_DIR / "bigcommerce_generic.json"
+
+    def test_bigcommerce_config_schema_and_load(self, schema: dict):
+        data = json.loads(self.BC_PATH.read_text(encoding="utf-8"))
+        jsonschema.validate(instance=data, schema=schema)
+        cfg = load_config(self.BC_PATH)
+        assert cfg.site_domain == "bigcommerce-generic"
+        assert cfg.fetcher == "stealthy"
+        assert cfg.listing_fetcher == "stealthy"
+
+    def test_bigcommerce_listing_pagination_selectors(self):
+        cfg = load_config(self.BC_PATH)
+        assert "productGrid" in cfg.listing.item_link_selector
+        assert cfg.listing.next_page_selector is not None
+        assert "pagination-item--next" in cfg.listing.next_page_selector
+        assert cfg.listing.scroll_trigger is False
+
+    def test_bigcommerce_expected_detail_fields(self):
+        cfg = load_config(self.BC_PATH)
+        expected_fields = {
+            "title",
+            "price",
+            "regular_price",
+            "description",
+            "sku",
+            "brand",
+            "categories",
+            "image_urls",
+            "availability",
+            "rating",
+        }
+        assert expected_fields.issubset(set(cfg.detail_fields))
+        by_field = {fs.field: fs for fs in cfg.detail}
+        assert by_field["image_urls"].multiple is True
+        assert by_field["image_urls"].attribute == "src"
+        assert by_field["categories"].multiple is True
+
+    def test_bigcommerce_config_summary(self):
+        cfg = load_config(self.BC_PATH)
+        summary = config_summary(cfg)
+        assert summary["Domain"] == "bigcommerce-generic"
         assert summary["Pagination"] == "yes"
